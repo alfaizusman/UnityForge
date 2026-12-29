@@ -14,7 +14,7 @@ Bring up a compatible Unity editor and install its iOS build module on a Mac. Ve
 
 Review decompiler artifacts and legacy APIs under the actual compiler. For older Mono-era projects, inspect assembly attributes, removed component shortcuts, obsolete WebPlayer facilities and unsupported language constructs. Avoid global string replacements: a field called `camera` need not be Unity's old component property. For mobile platforms, isolate JNI/Android plugins and incompatible Windows native code behind appropriate guards. Do not replace functioning gameplay logic with broad stubs.
 
-Use the project audit for candidate patterns, not as an automatic patcher.
+Use the project audit and [compatibility scanner](DIAGNOSTICS.md) for candidate patterns, not as automatic patchers. Keep serialized field declarations identical between Editor and player; a platform-specific initializer may differ, but a field must not disappear from the serialized layout. The log analyzer can distinguish these failures from secondary Addressables errors.
 
 ## 3. Export and package
 
@@ -28,7 +28,7 @@ The supplied [Editor export template](../templates/BuildIOS.cs) is a starting po
 
 Compile the generated Xcode project for the iOS device SDK with ARM64 as target. Host Intel versus Apple Silicon does not determine the phone binary architecture. Keep the Unity version and package dependencies pinned. Return the Unity license when the job ends. Use inside-out signing where required, followed by final app signing with your authorized signing tool. Verify the framework signatures on macOS rather than assuming a ZIP check proves signing correctness.
 
-After compilation, package a local app with `tools/package_ipa.py` or an equivalent correct IPA ZIP. It changes no signatures. Verify the archive before signing/sideloading. Keep data-bearing packages private and use private Actions artifacts rather than anonymous upload hosts.
+After compilation, package a local app with `tools/package_ipa.py` or an equivalent correct IPA ZIP. It changes no signatures. Verify the archive before signing/sideloading. Distribute only content you have the rights to share; keep credentials and third-party source material out of public project history and artifacts.
 
 ## 4. Separate native launch, engine startup and gameplay
 
@@ -55,6 +55,8 @@ Megabonk's missing terrain prefab references and Whitehead's missing dialog defi
 ## 7. Input and device testing
 
 Desktop mouse, keyboard, controller and touch systems differ. Test both sticks, face buttons, triggers, menus, disconnect/reconnect, and orientation changes. Legacy joystick indices are platform-dependent. Do not suppress all controller input for a game that needs physical controllers. Provide an explicit option for any overlay auto-hide or vibration behavior.
+
+See the [native iOS integration examples](IOS_INTEGRATION.md) for standard logical controller inputs, haptics, overlay behavior and both landscape orientations.
 
 Automate editor-side map startup, scene transitions and runtime error checks where practical. Real-device memory, Metal rendering, touch/controller mapping, backgrounding and long sessions still need an iPhone test.
 

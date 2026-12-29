@@ -16,10 +16,19 @@ jobs:
             refs/heads/*|refs/pull/*/merge|refs/tags/*) ;;
             *) echo "::error::Unexpected event ref"; exit 1 ;;
           esac
-          git init -q
+          case "${#GITHUB_SHA}" in
+            40) object_format=sha1 ;;
+            64) object_format=sha256 ;;
+            *) echo "::error::Unexpected Git commit hash length"; exit 1 ;;
+          esac
+          git init -q --object-format="$object_format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           git fetch --depth 1 origin "$GITHUB_REF"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            git fetch --depth 1 origin "$GITHUB_SHA"
+          fi
           git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git log -1 --format='Testing %H'
       - name: Test with generated fixtures
         run: |

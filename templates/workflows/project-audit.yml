@@ -1,0 +1,25 @@
+# Optional template for a repository containing your own Unity source project
+# and the UnityForge tools/ directory. Adjust the project path if nested.
+name: Unity source audit
+"on":
+  push:
+    paths:
+      - 'Assets/**'
+      - 'ProjectSettings/**'
+      - 'Packages/**'
+      - 'tools/**'
+      - '.github/workflows/project-audit.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Audit Unity project source
+        run: python tools/scan_compatibility.py . --strict

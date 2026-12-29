@@ -1,80 +1,163 @@
 <div align="center">
+  <img src="docs/assets/unityforge-banner.svg" alt="UnityForge — Unity to iOS porting toolkit" width="100%">
 
-# UnityForge
-**Unity → iOS porting toolkit**
+  **Inspect. Diagnose. Adapt. Verify.**
 
-![Status](https://img.shields.io/badge/status-development-238636?style=flat-square)
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)
-![Target](https://img.shields.io/badge/Target-iOS%20ARM64-1677C7?style=flat-square)
+  [![Toolkit tests](https://github.com/alfaizusman/UnityForge/actions/workflows/tests.yml/badge.svg)](https://github.com/alfaizusman/UnityForge/actions/workflows/tests.yml)
+  [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#quick-start)
+  [![Target](https://img.shields.io/badge/Target-iOS%20ARM64-177AC8?style=flat-square)](#porting-pipeline)
+  [![License](https://img.shields.io/badge/License-MIT-35A879?style=flat-square)](LICENSE)
 
-Evidence-driven utilities and field notes for reconstructing compatible Unity games and adapting them to native iOS builds.
-
-[Quick start](#quick-start) · [Tools](#tools) · [Porting guide](docs/PORTING.md) · [Device checklist](docs/TESTING.md) · [Credits](#credits)
+  [Quick start](#quick-start) · [Toolkit](#toolkit) · [Integration templates](#integration-templates) · [Porting guide](docs/PORTING.md) · [Testing](docs/TESTING.md)
 
 </div>
 
-## What UnityForge is
+## Overview
 
-UnityForge separates reusable diagnostics and build practices from individual game ports. It is based on lessons learned from real Unity iOS work, including Megabonk and the independently documented HuniePop port.
+**UnityForge** is an open-source, evidence-driven toolkit for diagnosing Unity compatibility issues and adapting compatible Unity projects to native iOS. It combines local build inspection, source analysis, log diagnosis, packaging utilities, and reusable mobile integration templates.
 
-It is **not** a universal executable converter. A cooked Windows Unity game is not automatically an iOS project. Reconstruction quality, engine version, serialized data, scripts, plugins, graphics pipelines and platform input vary by title.
+It is built around lessons from real-world Unity porting work: incomplete serialized data, platform-specific input, broken references, desktop plugins, editor/player compilation differences, and the distinction between a successful build and a playable game.
 
-## Tools
+UnityForge does not emulate Windows or automatically convert every game into an iOS app. It helps developers isolate the problems that make a particular project fail and verify each stage without wasting unnecessary build time.
 
-| Utility | Purpose |
-| --- | --- |
-| `inspect_unity_build.py` | Inspect a local Windows build or ZIP; detect Mono/IL2CPP clues and input completeness |
-| `inspect_serialized_file.py` | Audit Unity v22 metadata, class counts and object identities without extracting object bodies |
-| `audit_unity_project.py` | Find candidate Android APIs, old component accesses, input and rendering dependencies |
-| `inspect_ipa.py` | Verify IPA ZIP integrity, bundle metadata, ARM64 Mach-O headers and Unity framework presence |
-| `package_ipa.py` | Package a local compiled .app and verify the resulting IPA without signing or uploading |
-| `templates/BuildIOS.cs` | Starting point for exporting a prepared compatible Unity project to Xcode |
+## Highlights
 
-The Python tools are read-only except the explicit packaging command, use the standard library, and are tested with generated fixtures. The Unity Editor template is a reviewed starting point, not an independently verified build for arbitrary games.
+- **Input validation:** distinguish Mono and IL2CPP candidates, inspect complete local game/project inputs, and identify missing build files.
+- **Source compatibility:** locate Android-only APIs, desktop input assumptions, resolution pitfalls, and suspected serialized field mismatches.
+- **Build diagnostics:** classify common Unity, Xcode, package-manager, Addressables and CI failures using local logs.
+- **Native iOS integration:** reusable examples for physical controllers, touch-overlay visibility, phone haptics, and landscape orientation.
+- **IPA verification:** inspect ZIP integrity, binary architecture, framework presence, and application metadata without modifying the input.
+- **Automation-ready:** standard-library Python command-line utilities, structured JSON output, optional strict exit statuses, synthetic fixtures, and public source-only CI.
 
 ## Quick start
 
-Python 3.11 or newer:
+**Requirements:** Python 3.11 or newer. The diagnostic tools need no third-party Python packages, Unity installation, game files, or Mac runner for their synthetic test suite. Exporting an actual Unity project requires a compatible Unity editor, iOS Build Support and Xcode on macOS.
 
 ```sh
-python tools/inspect_unity_build.py /path/to/owned/UnityGame
-python tools/audit_unity_project.py /path/to/reconstructed/project
-python tools/inspect_serialized_file.py /path/to/globalgamemanagers.assets
-python tools/inspect_ipa.py /path/to/private/test.ipa
-python -m unittest discover -s tests -v
+git clone https://github.com/alfaizusman/UnityForge.git
+cd UnityForge
+python3 -m unittest discover -s tests -v
 ```
 
-Keep the game, reconstructed project, and resulting app files outside this public repo. The last command uses synthetic fixtures and needs no game files.
+Inspect local inputs without modifying them:
 
-## Porting approach
+```sh
+python3 tools/inspect_unity_build.py /path/to/UnityGame
+python3 tools/scan_compatibility.py /path/to/UnityProject
+python3 tools/analyze_build_log.py /path/to/build.log
+python3 tools/inspect_ipa.py /path/to/test.ipa
+```
 
-1. Identify the input type and exact Unity version.
-2. Reconstruct a project locally; inspect scene and serialized references.
-3. Resolve compile failures and platform-only APIs using logs.
-4. Export IL2CPP for iOS, then compile Xcode for ARM64.
-5. Verify the IPA and native launch, then test the real game on device.
-6. Keep fixes scoped to the game and promote only proven reusable techniques.
+Combine the diagnostics in one structured report:
 
-See the [porting field guide](docs/PORTING.md) for the diagnostic order and the [device checklist](docs/TESTING.md) for acceptance tests.
+```sh
+python3 tools/doctor.py \
+  --project /path/to/UnityProject \
+  --log /path/to/build.log \
+  --ipa /path/to/test.ipa
+```
+
+Supply only the arguments you need. Add `--strict` to flag recognized diagnostic failures with a nonzero exit code. A project scan is a heuristic review aid, not a substitute for the Unity compiler.
+
+## Toolkit
+
+| Tool | Use it when you need to |
+| --- | --- |
+| [doctor.py](tools/doctor.py) | Combine project, local build, log and IPA reports |
+| [scan_compatibility.py](tools/scan_compatibility.py) | Compare Editor/iOS field declarations and identify mobile compatibility candidates |
+| [analyze_build_log.py](tools/analyze_build_log.py) | Separate root-cause candidates from downstream build failures |
+| [inspect_unity_build.py](tools/inspect_unity_build.py) | Inspect a local Unity folder or ZIP for backend, required inputs and version hints |
+| [inspect_serialized_file.py](tools/inspect_serialized_file.py) | Read Unity v22 metadata, class counts and object identities without extracting object bodies |
+| [audit_unity_project.py](tools/audit_unity_project.py) | Inventory project APIs, rendering dependencies and plugin candidates |
+| [inspect_ipa.py](tools/inspect_ipa.py) | Validate IPA structure, CRC, metadata and ARM64 Mach-O headers |
+| [package_ipa.py](tools/package_ipa.py) | Package a locally compiled app into an IPA and validate its archive |
+
+All inspectors work locally and are read-only. The explicit packaging utility writes a new IPA; it does not sign, upload, or distribute it. The log analyzer reports categories and line numbers rather than exposing raw log content.
+
+### Diagnostic example
+
+A Unity build might fail with:
+
+```text
+Type 'Controls' has an extra field 'autoHide' in the player
+Addressable content build failure
+Unity process exited with code 1
+```
+
+UnityForge identifies the serialized field layout as the candidate root cause rather than treating the last exit code as the cause. The compatibility scanner can flag a field declared only under `UNITY_IOS && !UNITY_EDITOR` before a full build.
+
+Read the [diagnostics reference](docs/DIAGNOSTICS.md) for command-line options, output behavior, and limitations.
+
+## Porting pipeline
+
+| Stage | Primary checks |
+| --- | --- |
+| **1. Identify** | Engine version, Mono/IL2CPP, complete matching input |
+| **2. Reconstruct** | Scene inventory, script references, prefab links, package versions |
+| **3. Adapt** | Platform APIs, serialization, controller mapping, native dependencies |
+| **4. Export** | Unity iOS IL2CPP export, Xcode ARM64 device build |
+| **5. Verify** | IPA structure, application metadata, framework and device signing |
+| **6. Test** | Launch, menus, movement, gameplay, saving, memory and frame pacing |
+
+See the [porting field guide](docs/PORTING.md) for a detailed walkthrough and [device acceptance checklist](docs/TESTING.md) for practical testing.
+
+## Integration templates
+
+| Template | Description |
+| --- | --- |
+| [BuildIOS.cs](templates/BuildIOS.cs) | Unity Editor entry point for exporting an existing compatible project to Xcode |
+| [iOS device services](templates/ios) | Original C# / Objective-C++ examples for gamepad input, touch visibility, haptics and landscape |
+| [Source audit workflow](templates/workflows/project-audit.yml) | Optional source-only GitHub Actions compatibility audit |
+
+The templates are starting points. They must be integrated with your own game's input, settings and scenes. Native examples target iOS 15+ and need Xcode/Unity compilation and real-device validation in the intended project. They are not universal drop-in fixes.
+
+See [Device integration](docs/IOS_INTEGRATION.md) for setup and field-by-field testing.
+
+## Testing and limitations
+
+Toolkit CI runs generated fixtures with standard Python. Tests cover valid and invalid Unity inputs, IPA structure and packaging, serialized metadata, preprocessor conditions, Editor/player field mismatch detection, build log classification, and combined diagnostic reports.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The C# scan is intentionally conservative: it does not replace compilation, resolve every `.asmdef` define constraint, decode native binaries, or fully parse C#. Serialized file inspection currently targets supported version 22 metadata; it does not recover object bodies. IPA architecture checks cannot certify signing, performance, or playability.
+
+## Repository layout
+
+```text
+UnityForge/
+├── tools/       # Local Python diagnostics and IPA utilities
+├── templates/   # Unity Editor, iOS device and source CI examples
+├── tests/       # Synthetic regression tests
+├── docs/        # Porting, diagnostic and integration guides
+└── .github/     # Public source-only toolkit CI
+```
 
 ## Roadmap
 
-- [x] Local input and IPA validators.
-- [x] Serialized metadata and compatibility inventories.
-- [x] Document build, UI, shader, data-recovery and native-launch techniques.
-- [ ] Validate reusable export helpers on additional Unity projects.
-- [ ] Introduce version-specific compatibility modules with regression fixtures.
-- [ ] Build a generic private-repository CI template after validating additional projects.
+- [x] Local Unity input and serialized metadata inspection
+- [x] IPA archive verification and packaging
+- [x] Platform-aware source compatibility scanning
+- [x] Build failure classification and combined report
+- [x] Reusable native device-service examples
+- [ ] Validate templates across additional Unity versions and original projects
+- [ ] Expand serialized-file metadata support and reference auditing
+- [ ] Add multi-scene editor smoke-test examples and more regression fixtures
+
+## Contributing
+
+Reproducible, focused improvements are welcome. Include a minimal source-only example, the exact error or limitation, and a regression test when possible. Do not attach commercial game assets, credentials or proprietary executable files to issues or pull requests. Keep test fixtures small and synthetic.
 
 ## Credits
 
-- [Alfaiz Usman / Megabonk iOS](https://github.com/alfaizusman/megabonk-ios) — device-tested modern Unity IL2CPP adaptation, validated input gates and private runner pipeline.
-- [Whitehead / Unity-games](https://github.com/whitehead313/Unity-games) — independent Unity porting guide and HuniePop case study, particularly legacy Unity API repair, native launch debugging, shader fallback, ScriptableObject recovery and screen fitting. See the original guide archive in that repository.
-- [OpenBonk](https://github.com/martin2844/OpenBonk) contributors — original reconstruction tools and Android groundwork used in Megabonk iOS.
-- [AssetRipper](https://github.com/AssetRipper/AssetRipper), Unity and their contributors — underlying reconstruction and build ecosystem.
+- **[Alfaiz Usman](https://github.com/alfaizusman)** — project author and maintainer; UnityForge's practical direction grew from [Megabonk iOS](https://github.com/alfaizusman/megabonk-ios).
+- **[Whitehead / Unity-games](https://github.com/whitehead313/Unity-games)** — independent Unity porting guide and HuniePop case study informing legacy Unity, native lifecycle, shader and data-recovery diagnostics.
+- **[OpenBonk](https://github.com/martin2844/OpenBonk)** — original reconstruction and Android groundwork used in the Megabonk case study.
+- **[AssetRipper](https://github.com/AssetRipper/AssetRipper)** and Unity — reconstruction and engine ecosystem.
 
-This toolkit contains newly written diagnostics and summarized observations, not a copy of either game or Whitehead's guide. Upstream projects retain their respective rights and licensing terms.
+UnityForge contains original tooling and summarized engineering lessons, not game content or copied proprietary assets. Third-party projects retain their own licenses.
 
-## Responsible use
+## License
 
-Use only files you are authorized to work with. Keep game-derived source, original game assets, credentials and personal IPAs private. UnityForge does not include game data, proprietary game executables, keys, or downloadable playable games. A green build is not a device compatibility guarantee.
+MIT — see [LICENSE](LICENSE). Use the toolkit with software and files you are authorized to work with. UnityForge is unofficial and is not affiliated with Unity Technologies or any game developer.

@@ -2,12 +2,13 @@
 
 ## Before a build
 
-- [ ] Original game source privately supplied and version verified.
+- [ ] Authorized source/input and exact engine version verified.
 - [ ] Full input inventory and backend detection pass.
 - [ ] Project opens with the matching Unity editor.
 - [ ] Required scenes, catalogs, asset references and plugins audited.
 - [ ] Targeted patch reviewed, fixture tests and workflow syntax pass.
-- [ ] Private repository, no plaintext credentials or third-party public upload.
+- [ ] Editor/player serialized field layout audited with the compatibility scanner.
+- [ ] No plaintext credentials or unauthorized third-party content in the build output.
 
 ## Build result
 
@@ -21,7 +22,8 @@
 
 - [ ] Fresh launch, main menu, language and first-run warnings.
 - [ ] Character/level selection and actual map startup.
-- [ ] Touch, physical-controller mappings and layout editing.
+- [ ] Touch, physical-controller mappings, disconnect and overlay visibility.
+- [ ] Haptics respect the user setting and do not fire in the background.
 - [ ] Both landscape orientations if supported; no HUD clipping.
 - [ ] Camera, shaders, lighting, particles and readable UI.
 - [ ] Audio, effects, frame pacing and memory under load.
