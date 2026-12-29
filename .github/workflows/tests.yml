@@ -9,9 +9,19 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Fetch the public event ref
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF" in
+            refs/heads/*|refs/pull/*/merge|refs/tags/*) ;;
+            *) echo "::error::Unexpected event ref"; exit 1 ;;
+          esac
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth 1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          git log -1 --format='Testing %H'
       - name: Test with generated fixtures
-        run: python -m unittest discover -s tests -v
+        run: |
+          python3 -c 'import sys; assert sys.version_info >= (3,11)'
+          python3 -m unittest discover -s tests -v
