@@ -28,6 +28,7 @@ UnityForge does not emulate Windows or automatically convert every game into an 
 - **Reference recovery:** find duplicate GUIDs, explicit missing scripts and unresolved text-asset references before export.
 - **Workflow preflight:** parse GitHub Actions YAML and syntax-check Bash and embedded Python without running the scripts.
 - **Native iOS integration:** reusable examples for physical controllers, touch-overlay visibility, phone haptics, landscape orientation and safe-area content panels.
+- **Optional content preflight:** inspect mod ZIP paths, size limits, candidate bundle headers and plugins before conversion; avoid extracting input archives.
 - **IPA verification:** inspect ZIP integrity, binary architecture, framework presence, and application metadata without modifying the input.
 - **Automation-ready:** standard-library Python command-line utilities, structured JSON output, optional strict exit statuses, synthetic fixtures, and public source-only CI.
 
@@ -49,6 +50,7 @@ python3 tools/audit_asset_references.py /path/to/UnityProject --strict
 python3 tools/scan_compatibility.py /path/to/UnityProject
 python3 tools/analyze_build_log.py /path/to/build.log
 python3 tools/inspect_ipa.py /path/to/test.ipa
+python3 tools/audit_content_zip.py /path/to/mod.zip --verify-crc --strict
 ```
 
 Before spending Mac runner time, check the real workflow (use `--assume-posix` only if dynamic runner inputs select Linux/macOS):
@@ -81,6 +83,7 @@ Supply only the arguments you need. Add `--strict` to flag recognized diagnostic
 | [inspect_unity_build.py](tools/inspect_unity_build.py) | Inspect a local Unity folder or ZIP for backend, required inputs and version hints |
 | [inspect_serialized_file.py](tools/inspect_serialized_file.py) | Read Unity v22 metadata, class counts and object identities without extracting object bodies |
 | [audit_unity_project.py](tools/audit_unity_project.py) | Inventory project APIs, rendering dependencies and plugin candidates |
+| [audit_content_zip.py](tools/audit_content_zip.py) | Preflight optional content ZIPs without extraction; inventory bundle and plugin candidates |
 | [inspect_ipa.py](tools/inspect_ipa.py) | Validate IPA structure, CRC, metadata and ARM64 Mach-O headers |
 | [package_ipa.py](tools/package_ipa.py) | Package a locally compiled app into an IPA and validate its archive |
 
@@ -124,11 +127,11 @@ See the [porting field guide](docs/PORTING.md) for a detailed walkthrough, [pref
 
 The templates are starting points. They must be integrated with your own game's input, settings and scenes. Native examples target iOS 15+ and need Xcode/Unity compilation and real-device validation in the intended project. They are not universal drop-in fixes.
 
-See [Device integration](docs/IOS_INTEGRATION.md) for setup and field-by-field testing.
+See [Device integration](docs/IOS_INTEGRATION.md) for setup and field-by-field testing, and [optional content and native launchers](docs/CONTENT_AND_LAUNCHERS.md) for reusable conversion, metadata, performance and device-validation practices.
 
 ## Testing and limitations
 
-Toolkit CI runs generated fixtures with Python and the optional PyYAML workflow parser. Tests cover valid and invalid Unity inputs, IPA structure and packaging, serialized metadata, preprocessor conditions, Editor/player field mismatch detection, build log classification, combined diagnostic reports, duplicate/missing Unity references, workflow parsing and script syntax.
+Toolkit CI runs generated fixtures with Python and the optional PyYAML workflow parser. Tests cover valid and invalid Unity inputs, IPA structure and packaging, serialized metadata, preprocessor conditions, Editor/player field mismatch detection, build log classification, combined diagnostic reports, duplicate/missing Unity references, workflow parsing and script syntax, plus content ZIP path/size/CRC checks with synthetic fixtures.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -159,6 +162,7 @@ UnityForge/
 - [x] Add workflow YAML, Bash and Python heredoc preflight
 - [x] Add iOS editor scene preflight and safe-area template
 - [ ] Expand serialized-file metadata support and deeper fileID reference validation
+- [x] Add optional-content ZIP preflight and native launcher field guide
 - [ ] Add multi-scene editor smoke-test examples and more regression fixtures
 
 ## Contributing

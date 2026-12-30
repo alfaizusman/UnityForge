@@ -66,3 +66,14 @@ python3 tools/audit_asset_references.py /path/to/UnityProject --strict
 Checks text-serialized assets against .meta GUIDs in Assets, Packages and ProjectSettings. Duplicate GUIDs and explicit `m_Script: {fileID: 0}` are structural issues; unresolved GUIDs are candidates because a package or binary source may be missing from the local scan. `--include-package-cache` includes existing Library/PackageCache, which can contain multiple cached package versions. `--fail-unresolved` is an opt-in stricter check only for projects with a complete reference inventory. Does not modify assets or resolve fileIDs inside binary assets. The combined doctor includes this audit.
 
 The build log classifier also recognizes a conflicting local name (CS0136), HTTP 410 expired input downloads and reported AssetBundle platform incompatibility; it prints no raw log lines.
+
+## Optional-content ZIP preflight
+
+```sh
+python3 tools/audit_content_zip.py /path/to/mod.zip --strict
+python3 tools/audit_content_zip.py /path/to/mod.zip --verify-crc --strict
+```
+
+This read-only inspector does not extract, execute or convert content. It reports metadata and bounded header candidates: unsafe paths, normalized name collisions, symlinks, encryption, unsupported ZIP compression, size limits, probable Unity bundle headers, manifests and potential code/plugin files. Default limits are 512 MiB compressed archive and total declared data, 128 MiB per member, and 10,000 entries. Adjust with `--max-archive-mib`, `--max-total-mib`, `--max-member-mib` and `--max-entries` for a known input profile. Only stored/deflated ZIP members are accepted by default.
+
+`--verify-crc` streams accepted members for CRC verification; it does not certify their contents, target platform, shader compatibility or runtime safety. Nested archives are not inspected. `--strict` exits 1 for structural findings; unreadable archives or archive-wide limit failures exit 2. Warnings require human review. See [optional content and native launchers](CONTENT_AND_LAUNCHERS.md) for the conversion boundary and acceptance checklist.
