@@ -47,3 +47,22 @@ The doctor accepts any combination of project, local input, IPA and log. Failed 
 6. Test on device; capture sanitized logs for any remaining failures.
 
 For input metadata, serialization and IPA format boundaries, see [Porting guide](PORTING.md).
+
+## Workflow preflight (optional)
+
+```sh
+python3 -m pip install -r requirements-workflow.txt
+python3 tools/check_workflow.py .github/workflows/build-ios.yml --strict
+```
+
+Add `--assume-posix` if a dynamic `runs-on` input only selects Linux/macOS. The checker validates YAML, rejects duplicate keys, parses Bash/POSIX shell in syntax-only mode and parses Python heredocs with AST. Runs, downloads, actions and GitHub expressions are not executed. Unsupported or unknown shells are listed as skipped. A clean report does not certify Unity or C# compilation.
+
+## Unity text-asset reference audit
+
+```sh
+python3 tools/audit_asset_references.py /path/to/UnityProject --strict
+```
+
+Checks text-serialized assets against .meta GUIDs in Assets, Packages and ProjectSettings. Duplicate GUIDs and explicit `m_Script: {fileID: 0}` are structural issues; unresolved GUIDs are candidates because a package or binary source may be missing from the local scan. `--include-package-cache` includes existing Library/PackageCache, which can contain multiple cached package versions. `--fail-unresolved` is an opt-in stricter check only for projects with a complete reference inventory. Does not modify assets or resolve fileIDs inside binary assets. The combined doctor includes this audit.
+
+The build log classifier also recognizes a conflicting local name (CS0136), HTTP 410 expired input downloads and reported AssetBundle platform incompatibility; it prints no raw log lines.

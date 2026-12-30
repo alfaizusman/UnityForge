@@ -69,3 +69,7 @@ Automate editor-side map startup, scene transitions and runtime error checks whe
 - [AssetRipper](https://github.com/AssetRipper/AssetRipper)
 
 Specific fixes and binary offsets belong to their tested game/version. The tool code here is generic and does not contain extracted game data.
+
+## Reusable preflight gates
+
+See [the preflight guide](PREFLIGHT.md) for a cheap workflow/reference/Unity-editor validation sequence, safe-area layout notes and compatible AssetBundle conversion principles.

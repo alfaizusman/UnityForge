@@ -10,6 +10,7 @@ from audit_unity_project import audit
 from scan_compatibility import scan
 from inspect_ipa import inspect
 from analyze_build_log import analyze
+from audit_asset_references import audit as audit_references
 
 
 def report(project=None, input_build=None, ipa=None, log=None, defines=None):
@@ -26,6 +27,10 @@ def report(project=None, input_build=None, ipa=None, log=None, defines=None):
     if project is not None:
         run("project_inventory", lambda: audit(project))
         run("compatibility", lambda: scan(project, set(defines or ())))
+        run("asset_references", lambda: audit_references(project))
+        counts = results.get("asset_references", {}).get("counts", {})
+        if counts.get("duplicate-guid") or counts.get("null-script"):
+            blockers.append("asset_references")
         if any(x["severity"] == "error" for x in results.get("compatibility", {}).get("findings", [])):
             blockers.append("compatibility")
     if ipa is not None:

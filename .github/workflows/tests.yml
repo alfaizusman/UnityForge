@@ -30,6 +30,11 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git log -1 --format='Testing %H'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install workflow parser for optional syntax tests
+        run: python3 -m pip install -r requirements-workflow.txt
       - name: Test with generated fixtures
         run: |
           python3 -c 'import sys; assert sys.version_info >= (3,11)'

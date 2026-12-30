@@ -23,3 +23,5 @@ jobs:
           python-version: '3.11'
       - name: Audit Unity project source
         run: python tools/scan_compatibility.py . --strict
+      - name: Audit Unity text-asset references
+        run: python tools/audit_asset_references.py . --strict

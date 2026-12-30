@@ -58,3 +58,9 @@ Call `AllowBothLandscapeOrientations()` only if your game is designed for both o
 - Device and simulator are different targets. Verify the iPhone build on real hardware.
 
 These source templates have been reviewed but are not compiled or device-tested by the Python fixture suite. Test them with your Unity and Xcode version before shipping.
+
+## Safe-area content panels
+
+Copy `templates/ios/UnityForgeSafeArea.cs` into your own Unity project's Assets folder. Place it on a dedicated RectTransform directly beneath a full-screen Screen Space - Overlay canvas, not on the background or an arbitrary nested canvas. The component converts Screen.safeArea to normalized anchors and only updates layout when the device geometry changes. Use a separate edge-to-edge background and keep buttons, HUD, and interactive controls inside the safe content panel. Do not draw an inset decorative frame across a title/logo just because it is inside the safe area.
+
+This is a reusable template, not a device-validated universal fix. Inspect both landscape orientations, dynamic island/notch, rounded corners and an iPad before shipping.
