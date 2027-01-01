@@ -3,7 +3,6 @@
 
   **Inspect. Diagnose. Adapt. Verify.**
 
-  [![Toolkit tests](https://github.com/alfaizusman/UnityForge/actions/workflows/tests.yml/badge.svg)](https://github.com/alfaizusman/UnityForge/actions/workflows/tests.yml)
   [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#quick-start)
   [![Target](https://img.shields.io/badge/Target-iOS%20ARM64-177AC8?style=flat-square)](#porting-pipeline)
   [![License](https://img.shields.io/badge/License-MIT-35A879?style=flat-square)](LICENSE)
